@@ -1,0 +1,2328 @@
+{
+  "schemaVersion": 1,
+  "scope": "CH01 장면 진행과 경계 검사 표본 · 기획 검토용",
+  "status": "제안 · 플레이 시험 미실시",
+  "purpose": "설계서의 사건 순서와 예외를 대조하기 위한 자료다. 저장 파일이나 실행 모듈로 사용하지 않는다.",
+  "references": [
+    "04.md",
+    "05.md",
+    "06.md",
+    "08.md",
+    "11.md",
+    "13.md",
+    "15.md",
+    "20.md",
+    "21.md",
+    "28.md",
+    "events.json"
+  ],
+  "chapter": {
+    "id": "CH01",
+    "name": "돌아가야 할 이유",
+    "startScene": "CH01.B01",
+    "endScene": "CH01.B16",
+    "endEvent": "W011.wake",
+    "episodeRefs": [
+      "W000",
+      "W001",
+      "W002",
+      "W003",
+      "W004",
+      "W005",
+      "W006",
+      "W007",
+      "W008",
+      "W009",
+      "W010",
+      "W011"
+    ],
+    "endBoundary": "병실 개안까지만 포함한다. 조사와 우편함은 CH02에서 별도로 승인한다."
+  },
+  "conventions": {
+    "sceneIds": "B01~B16은 첨부 장면 번호다. 08번의 CH01.B07과 같은 장면 키를 쓴다. B01~B06의 개별 분할과 지점 연결은 검토안이다.",
+    "existingEventIds": [
+      "W001.enter",
+      "W003.warning",
+      "W010.leavePair",
+      "W010.accept",
+      "W011.wake"
+    ],
+    "proposedIds": "draft.로 시작하는 사건·상태·명단·자리와 CP.로 시작하는 재개점은 검토용 내부 키다. 원작 회차를 새 사건명으로 쓰지 않는다.",
+    "sourceRef": "기존 사건은 events.json의 회차를 유지한다. 신규 사건의 근거는 해당 기획 문서와 장면 범위다.",
+    "requires": "이미 확정된 선행 사건 ID다. guard의 관찰·입력 조건도 충족해야 한다. 직접 선행만 표기하며 모든 간접 선행도 유효해야 한다.",
+    "grantsAndRevokes": "grants와 revokes는 장면 상태에 더하거나 뺄 표식이다. 사건 이력을 지우지 않는다. 소유·화면·조작의 변화를 구분한다.",
+    "flow": "장면별 eventIds 순서로 진행한다. nextScene이 null이면 같은 장면에서 다음 사건을 기다린다. 마지막 W011.wake의 null은 표본 종료다.",
+    "roster": "spawnIds는 주요 확인 대상만 적는다. 장면별 전체 인원은 rosterRules를 따른다. 이름을 확정하지 않은 두 자리는 임시 식별자다.",
+    "input": "allowedActions는 해당 장면에서 조건부로 열 수 있는 현장 입력이다. 재지정 전 기본 키를 적었다. 대화와 일시정지, 메뉴 입력은 공통 규칙을 따른다.",
+    "tests": "tests의 expected는 검증할 기대값이다. 측정값이나 합격 기록을 담지 않는다."
+  },
+  "rules": {
+    "controller": "P01",
+    "allyControl": "ai",
+    "individualOrders": false,
+    "playerAutoAttack": false,
+    "keyboardOnlyInField": true,
+    "menuInputs": [
+      "keyboard",
+      "mouse"
+    ],
+    "pause": "Esc",
+    "confirm": "Enter 또는 열린 창의 확인 버튼",
+    "blockedKeys": [
+      "Q",
+      "W",
+      "E",
+      "R",
+      "Shift",
+      "1",
+      "2",
+      "I",
+      "K",
+      "J",
+      "X",
+      "T",
+      "G"
+    ],
+    "blockedEvents": [
+      "W011.inbox"
+    ],
+    "shadow": "locked",
+    "defaultUi": "hidden",
+    "map": "허용된 지도에서 확인한 지형만 표시한다. 지도 이동은 위치와 시선을 바꾸지 않는다.",
+    "skip": "연출과 대사만 생략한다. 필수 입력과 관찰을 건너뛰지 않는다. 같은 사건은 한 번만 확정한다.",
+    "onRestore": "장면 세대를 갱신한다. 명단·자세·시선·S 고정·부상·물품·확정 이력을 검증한 뒤 입력을 연다. 키 눌림·미확정 조준·경로·임시 예약·이전 세대 응답은 폐기한다. B07 선결제 치료는 영수증 ID로 미적용 회복량만 한 번 반영한다.",
+    "transaction": {
+      "occurrence": 1,
+      "uniqueBy": [
+        "mode",
+        "slotId",
+        "timeline",
+        "eventId",
+        "occurrence"
+      ],
+      "receiptBy": [
+        "mode",
+        "slotId",
+        "timeline",
+        "rewardKey",
+        "occurrence"
+      ],
+      "policy": "현재 시간선·장면·세대를 확인한다. 중복은 이전 결과만 반환하고 신규 요청은 expectedRevision을 검사한다. 변경과 재개 위치를 함께 확정하고 revision을 한 번 올린다."
+    },
+    "lab": {
+      "runId": "LAB.A",
+      "startScene": "CH01.B07",
+      "endScene": "CH01.B15",
+      "targetMinutes": [
+        15,
+        20
+      ],
+      "writesMain": false,
+      "note": "본편과 시험 A의 저장을 분리한다. 시험 시작에는 B06까지 선행을 갖춘 전용 표본을 쓴다."
+    },
+    "checkpointPolicy": "각 장면의 checkpoint는 진입 시 최근 안전 지점이다. 장면 내 후속 재개점이 확정되면 그 지점을 사용한다. B14의 정상 중단은 제단 저장값을 우선한다. B15의 수락 직후에는 수락 이력을 유지하고 환영 종료를 처리한 뒤 CP.welcome으로 이어 간다."
+  },
+  "maps": {
+    "C": "집결지",
+    "D": "D급 던전",
+    "T": "신전",
+    "H": "병실"
+  },
+  "rosterRules": {
+    "draft.assembly": "진우와 현장 동료. 주희와 대화하고 송치열이 먼저 출발한다.",
+    "draft.party": "주희가 부상자를 돌보고 송치열이 이끈다. 명단에 없는 사람은 생성하지 않는다.",
+    "draft.temple": "신전 사건에 따라 생존·이탈을 반영하고 자동 치료를 제한한다. AI가 정답을 미리 실행하지 않는다.",
+    "draft.altarSix": "송치열부터 여섯 명이 모인다. 실제 이탈 전까지 해당 자리와 인물의 연결을 유지한다.",
+    "draft.lastThree": "진우·주희·송치열만 남는다. 두 동료의 퇴장이 끝난 뒤 진우 단독 상태를 확인한다.",
+    "draft.hospital": "진우의 개안만 처리한다. 신전 동료의 위치·시야·치료 후보를 옮기지 않는다."
+  },
+  "scenes": [
+    {
+      "id": "CH01.B01",
+      "label": "B01",
+      "name": "집결지 도착",
+      "mapId": "C",
+      "spawnIds": [
+        "P01",
+        "P02",
+        "P03"
+      ],
+      "rosterRuleId": "draft.assembly",
+      "requires": [],
+      "blockedTags": [
+        "systemMenu",
+        "shadow",
+        "growth",
+        "futureSkill",
+        "allyOrder",
+        "combat"
+      ],
+      "checkpoint": "CP.assembly",
+      "allowedActions": [
+        "방향키"
+      ],
+      "goal": "예고 이후 현재의 집결지에서 이동을 시작한다.",
+      "eventIds": [
+        "draft.B01.arrival"
+      ],
+      "nextScene": "CH01.B02",
+      "waypoints": [
+        [
+          3,
+          14
+        ]
+      ],
+      "worldSceneId": "CH01-01",
+      "zoneId": "서울.S00"
+    },
+    {
+      "id": "CH01.B02",
+      "label": "B02",
+      "name": "현장 인사",
+      "mapId": "C",
+      "spawnIds": [
+        "P01",
+        "P02",
+        "P03"
+      ],
+      "rosterRuleId": "draft.assembly",
+      "requires": [
+        "draft.B01.arrival"
+      ],
+      "blockedTags": [
+        "systemMenu",
+        "shadow",
+        "growth",
+        "futureSkill",
+        "allyOrder",
+        "combat"
+      ],
+      "checkpoint": "CP.assembly",
+      "allowedActions": [
+        "방향키",
+        "F",
+        "Tab"
+      ],
+      "goal": "가까운 동료와 인사를 나눈다.",
+      "eventIds": [
+        "draft.B02.greeting"
+      ],
+      "nextScene": "CH01.B03",
+      "waypoints": [
+        [
+          8,
+          12
+        ]
+      ],
+      "worldSceneId": "CH01-01",
+      "zoneId": "서울.S00"
+    },
+    {
+      "id": "CH01.B03",
+      "label": "B03",
+      "name": "생계 단서",
+      "mapId": "C",
+      "spawnIds": [
+        "P01",
+        "P02",
+        "P03"
+      ],
+      "rosterRuleId": "draft.assembly",
+      "requires": [
+        "draft.B02.greeting"
+      ],
+      "blockedTags": [
+        "systemMenu",
+        "shadow",
+        "growth",
+        "futureSkill",
+        "allyOrder",
+        "combat"
+      ],
+      "checkpoint": "CP.assembly",
+      "allowedActions": [
+        "방향키",
+        "F",
+        "Tab"
+      ],
+      "goal": "현장 인사 뒤 어머니의 병원비와 협회 지원의 관계를 확인한다. 이전 입원 대화는 이다음이다.",
+      "eventIds": [
+        "draft.B03.livelihood"
+      ],
+      "nextScene": "CH01.B04",
+      "waypoints": [
+        [
+          11,
+          9
+        ]
+      ],
+      "worldSceneId": "CH01-01",
+      "zoneId": "서울.S00"
+    },
+    {
+      "id": "CH01.B04",
+      "label": "B04",
+      "name": "주희와 대화",
+      "mapId": "C",
+      "spawnIds": [
+        "P01",
+        "P02",
+        "P03"
+      ],
+      "rosterRuleId": "draft.assembly",
+      "requires": [
+        "draft.B03.livelihood"
+      ],
+      "blockedTags": [
+        "systemMenu",
+        "shadow",
+        "growth",
+        "futureSkill",
+        "allyOrder",
+        "combat"
+      ],
+      "checkpoint": "CP.assembly",
+      "allowedActions": [
+        "방향키",
+        "F",
+        "Tab"
+      ],
+      "goal": "생계 단서 뒤 주희가 진우의 이전 입원을 걱정한 이유를 듣는다.",
+      "eventIds": [
+        "draft.B04.conversation"
+      ],
+      "nextScene": "CH01.B05",
+      "worldSceneId": "CH01-01",
+      "zoneId": "서울.S00"
+    },
+    {
+      "id": "CH01.B05",
+      "label": "B05",
+      "name": "선두 확인",
+      "mapId": "C",
+      "spawnIds": [
+        "P01",
+        "P02",
+        "P03"
+      ],
+      "rosterRuleId": "draft.assembly",
+      "requires": [
+        "draft.B04.conversation"
+      ],
+      "blockedTags": [
+        "systemMenu",
+        "shadow",
+        "growth",
+        "futureSkill",
+        "allyOrder",
+        "combat"
+      ],
+      "checkpoint": "CP.assembly",
+      "allowedActions": [
+        "방향키"
+      ],
+      "goal": "송치열이 먼저 출발할 때까지 대열을 살핀다.",
+      "eventIds": [
+        "draft.B05.lead"
+      ],
+      "nextScene": "CH01.B06",
+      "worldSceneId": "CH01-01",
+      "zoneId": "서울.S00"
+    },
+    {
+      "id": "CH01.B06",
+      "label": "B06",
+      "name": "게이트 진입",
+      "mapId": "C",
+      "spawnIds": [
+        "P01",
+        "P02",
+        "P03"
+      ],
+      "rosterRuleId": "draft.assembly",
+      "requires": [
+        "draft.B05.lead"
+      ],
+      "blockedTags": [
+        "systemMenu",
+        "shadow",
+        "growth",
+        "futureSkill",
+        "allyOrder",
+        "combat"
+      ],
+      "checkpoint": "CP.assembly",
+      "allowedActions": [
+        "방향키"
+      ],
+      "goal": "진우가 열린 문턱을 넘는다.",
+      "eventIds": [
+        "W001.enter"
+      ],
+      "nextScene": "CH01.B07",
+      "waypoints": [
+        [
+          19,
+          5
+        ]
+      ],
+      "worldSceneId": "CH01-01",
+      "zoneId": "서울.S00"
+    },
+    {
+      "id": "CH01.B07",
+      "label": "B07",
+      "name": "교전·치료·표결",
+      "mapId": "D",
+      "spawnIds": [
+        "P01",
+        "P02",
+        "P03"
+      ],
+      "rosterRuleId": "draft.party",
+      "requires": [
+        "W001.enter"
+      ],
+      "blockedTags": [
+        "systemMenu",
+        "shadow",
+        "growth",
+        "futureSkill",
+        "allyOrder"
+      ],
+      "checkpoint": "CP.gate",
+      "allowedActions": [
+        "방향키",
+        "F",
+        "Tab",
+        "A",
+        "S",
+        "D + 방향키",
+        "Space"
+      ],
+      "goal": "B07 종료 시 상태 확인 1회와 실제 회복 0~1회를 구분한다. 무피격·이미 전회복·유효 예약 없는 마나 부족은 추가 회복과 비용이 없다. 부상과 유효 예약은 예약 한 건만, 예약이 없고 자원이 충분하면 장면 치료 한 번만 적용한다. 마정석 한 개, 주희의 반대, 8대8 뒤 진우가 던진 마지막 표를 기록한다.",
+      "eventIds": [
+        "draft.B07.encounter",
+        "draft.B07.care",
+        "draft.B07.stone",
+        "draft.B07.vote"
+      ],
+      "nextScene": "CH01.B08",
+      "waypoints": [
+        [
+          9,
+          9
+        ],
+        [
+          14,
+          10
+        ],
+        [
+          16,
+          8
+        ],
+        [
+          21,
+          8
+        ]
+      ],
+      "worldSceneId": "CH01-02",
+      "zoneId": "D01"
+    },
+    {
+      "id": "CH01.B08",
+      "label": "B08",
+      "name": "통로와 신전",
+      "mapId": "D",
+      "spawnIds": [
+        "P01",
+        "P02",
+        "P03"
+      ],
+      "rosterRuleId": "draft.temple",
+      "requires": [
+        "draft.B07.vote"
+      ],
+      "blockedTags": [
+        "systemMenu",
+        "shadow",
+        "growth",
+        "futureSkill",
+        "allyOrder",
+        "combat",
+        "answerHint"
+      ],
+      "checkpoint": "CP.passage",
+      "allowedActions": [
+        "방향키",
+        "F",
+        "Tab"
+      ],
+      "goal": "진우의 사과 뒤 주희가 식사를 제안한다. 주희가 먼저 발견한 위험을 따라 시선을 옮긴다.",
+      "eventIds": [
+        "W003.warning"
+      ],
+      "nextScene": "CH01.B09",
+      "waypoints": [
+        [
+          23,
+          8
+        ]
+      ],
+      "transition": {
+        "mapId": "T",
+        "waypoints": [
+          [
+            12,
+            20
+          ],
+          [
+            12,
+            16
+          ]
+        ],
+        "condition": "통로 조사와 사과·식사 제안 뒤 일행과 신전 문턱을 통과한다.",
+        "routeId": "FIRST-03",
+        "zoneId": "T01"
+      },
+      "worldSceneId": "CH01-03",
+      "zoneId": "D02"
+    },
+    {
+      "id": "CH01.B09",
+      "label": "B09",
+      "name": "첫 위협과 자세",
+      "mapId": "T",
+      "spawnIds": [
+        "P01",
+        "P02",
+        "P03"
+      ],
+      "rosterRuleId": "draft.temple",
+      "requires": [
+        "W003.warning"
+      ],
+      "blockedTags": [
+        "systemMenu",
+        "shadow",
+        "growth",
+        "futureSkill",
+        "allyOrder",
+        "combat",
+        "answerHint"
+      ],
+      "checkpoint": "CP.warning",
+      "allowedActions": [
+        "Ctrl"
+      ],
+      "goal": "경고와 출구 피해 후 주희 곁에서 몸을 낮춘다.",
+      "eventIds": [
+        "draft.B09.exitImpact",
+        "draft.B09.lower"
+      ],
+      "nextScene": "CH01.B10",
+      "worldSceneId": "CH01-04",
+      "zoneId": "T01"
+    },
+    {
+      "id": "CH01.B10",
+      "label": "B10",
+      "name": "송치열과 대화",
+      "mapId": "T",
+      "spawnIds": [
+        "P01",
+        "P02",
+        "P03"
+      ],
+      "rosterRuleId": "draft.temple",
+      "requires": [
+        "draft.B09.lower"
+      ],
+      "blockedTags": [
+        "systemMenu",
+        "shadow",
+        "growth",
+        "futureSkill",
+        "allyOrder",
+        "combat",
+        "answerHint"
+      ],
+      "checkpoint": "CP.lower",
+      "allowedActions": [
+        "Tab",
+        "F"
+      ],
+      "goal": "치열에게 규율을 다시 묻는다. 출구와 석상의 반응을 비교하고 대화 안에서 자세를 잠시 높였다 낮춘다. 회피만으로는 규율을 해결할 수 없다.",
+      "eventIds": [
+        "draft.B10.dialogue"
+      ],
+      "nextScene": "CH01.B11",
+      "waypoints": [
+        [
+          12,
+          16
+        ]
+      ],
+      "worldSceneId": "CH01-04",
+      "zoneId": "T01"
+    },
+    {
+      "id": "CH01.B11",
+      "label": "B11",
+      "name": "첫 규율 완료",
+      "mapId": "T",
+      "spawnIds": [
+        "P01",
+        "P02",
+        "P03"
+      ],
+      "rosterRuleId": "draft.temple",
+      "requires": [
+        "draft.B10.dialogue"
+      ],
+      "blockedTags": [
+        "systemMenu",
+        "shadow",
+        "growth",
+        "futureSkill",
+        "allyOrder",
+        "combat",
+        "answerHint"
+      ],
+      "checkpoint": "CP.dialogue",
+      "allowedActions": [
+        "Ctrl"
+      ],
+      "goal": "공동 절을 마치고 자동으로 일어선다.",
+      "eventIds": [
+        "draft.B11.bow"
+      ],
+      "nextScene": "CH01.B12",
+      "waypoints": [
+        [
+          12,
+          16
+        ]
+      ],
+      "worldSceneId": "CH01-04",
+      "zoneId": "T01"
+    },
+    {
+      "id": "CH01.B12",
+      "label": "B12",
+      "name": "두 번째 규율",
+      "mapId": "T",
+      "spawnIds": [
+        "P01",
+        "P02",
+        "P03"
+      ],
+      "rosterRuleId": "draft.temple",
+      "requires": [
+        "draft.B11.bow"
+      ],
+      "blockedTags": [
+        "systemMenu",
+        "shadow",
+        "growth",
+        "futureSkill",
+        "allyOrder",
+        "combat"
+      ],
+      "checkpoint": "CP.standing",
+      "allowedActions": [
+        "방향키"
+      ],
+      "goal": "치열의 발견을 따라 둘과 한 명이 선 자리의 반응을 대조한다. 주희가 달려온 뒤 다리 부상을 인지한다.",
+      "eventIds": [
+        "draft.B12.shared",
+        "draft.B12.solo"
+      ],
+      "nextScene": "CH01.B13",
+      "waypoints": [
+        [
+          7,
+          12
+        ],
+        [
+          8,
+          8
+        ],
+        [
+          13,
+          7
+        ]
+      ],
+      "worldSceneId": "CH01-05",
+      "zoneId": "T01"
+    },
+    {
+      "id": "CH01.B13",
+      "label": "B13",
+      "name": "제단 진입",
+      "mapId": "T",
+      "spawnIds": [
+        "P01",
+        "P02",
+        "P03",
+        "P04"
+      ],
+      "rosterRuleId": "draft.altarSix",
+      "requires": [
+        "draft.B12.solo"
+      ],
+      "blockedTags": [
+        "systemMenu",
+        "shadow",
+        "growth",
+        "futureSkill",
+        "allyOrder",
+        "combat",
+        "dodge"
+      ],
+      "checkpoint": "CP.shared",
+      "allowedActions": [
+        "방향키"
+      ],
+      "goal": "부축을 받아 제단에 들어가며 안팎의 불을 비교한다.",
+      "eventIds": [
+        "draft.B13.six"
+      ],
+      "nextScene": "CH01.B14",
+      "waypoints": [
+        [
+          12,
+          12
+        ]
+      ],
+      "worldSceneId": "CH01-06",
+      "zoneId": "T01"
+    },
+    {
+      "id": "CH01.B14",
+      "label": "B14",
+      "name": "제단에서 시선 유지",
+      "mapId": "T",
+      "spawnIds": [
+        "P01",
+        "P02",
+        "P03",
+        "P04"
+      ],
+      "rosterRuleId": "draft.altarSix",
+      "requires": [
+        "draft.B13.six"
+      ],
+      "blockedTags": [
+        "systemMenu",
+        "shadow",
+        "growth",
+        "futureSkill",
+        "allyOrder",
+        "combat",
+        "dodge",
+        "leaveCircle"
+      ],
+      "checkpoint": "CP.six",
+      "allowedActions": [
+        "D + 방향키",
+        "D → 방향키 → D (한 손)",
+        "[ 또는 ] (미세 회전)"
+      ],
+      "goal": "세 구간을 버틴다. 두 명이 떠난 뒤 네 명이 함께 버티자는 호소를 듣는다. 가족을 떠올린 상식이 떠난 뒤 세 명이 남는다.",
+      "eventIds": [
+        "draft.B14.survive"
+      ],
+      "nextScene": "CH01.B15",
+      "waypoints": [
+        [
+          12,
+          12
+        ]
+      ],
+      "worldSceneId": "CH01-06",
+      "zoneId": "T01"
+    },
+    {
+      "id": "CH01.B15",
+      "label": "B15",
+      "name": "전달·퇴장·수락",
+      "mapId": "T",
+      "spawnIds": [
+        "P01",
+        "P02",
+        "P03"
+      ],
+      "rosterRuleId": "draft.lastThree",
+      "requires": [
+        "draft.B14.survive"
+      ],
+      "blockedTags": [
+        "systemMenu",
+        "shadow",
+        "growth",
+        "futureSkill",
+        "allyOrder",
+        "combat"
+      ],
+      "checkpoint": "CP.six",
+      "allowedActions": [
+        "F",
+        "Enter"
+      ],
+      "goal": "약속을 떠올려 주희에게 마정석을 건넨다. 치열과 주희가 떠난 뒤 홀로 남아 자격을 수락한다.",
+      "eventIds": [
+        "draft.B15.transfer",
+        "W010.leavePair",
+        "W010.accept",
+        "draft.B15.welcome"
+      ],
+      "nextScene": "CH01.B16",
+      "waypoints": [
+        [
+          12,
+          12
+        ]
+      ],
+      "worldSceneId": "CH01-07",
+      "zoneId": "T01"
+    },
+    {
+      "id": "CH01.B16",
+      "label": "B16",
+      "name": "병실 개안 도입",
+      "mapId": "H",
+      "spawnIds": [
+        "P01"
+      ],
+      "rosterRuleId": "draft.hospital",
+      "requires": [
+        "draft.B15.welcome"
+      ],
+      "blockedTags": [
+        "systemMenu",
+        "shadow",
+        "growth",
+        "futureSkill",
+        "allyOrder",
+        "combat"
+      ],
+      "checkpoint": "CP.welcome",
+      "allowedActions": [],
+      "goal": "눈을 뜨는 순간 CH01을 끝낸다. 조사와 우편함은 열리지 않는다.",
+      "eventIds": [
+        "W011.wake"
+      ],
+      "nextScene": null,
+      "waypoints": [
+        [
+          4,
+          5
+        ]
+      ],
+      "worldSceneId": "CH01-08"
+    }
+  ],
+  "events": [
+    {
+      "id": "draft.B01.arrival",
+      "name": "집결지 도착",
+      "idStatus": "검토안",
+      "sourceRef": "04.md · 05.md · 11.md / B01",
+      "sceneId": "CH01.B01",
+      "requires": [],
+      "guard": "예고 종료 후 현재 시점에서 조작이 열린다.",
+      "once": true,
+      "occurrence": 1,
+      "grants": [
+        "draft.assembly"
+      ],
+      "revokes": [],
+      "nextScene": "CH01.B02"
+    },
+    {
+      "id": "draft.B02.greeting",
+      "name": "동료 확인",
+      "idStatus": "검토안",
+      "sourceRef": "04.md · 05.md · 11.md / B02",
+      "sceneId": "CH01.B02",
+      "requires": [
+        "draft.B01.arrival"
+      ],
+      "guard": "집결지 동료를 확인한다. 선택 대화 길이는 판정에 영향이 없다.",
+      "once": true,
+      "occurrence": 1,
+      "grants": [],
+      "revokes": [],
+      "nextScene": "CH01.B03"
+    },
+    {
+      "id": "draft.B03.livelihood",
+      "name": "동기 확인",
+      "idStatus": "검토안",
+      "sourceRef": "04.md · 05.md · 11.md / B03",
+      "sceneId": "CH01.B03",
+      "requires": [
+        "draft.B02.greeting"
+      ],
+      "guard": "생계와 병원비에 관한 단서를 확인했다.",
+      "once": true,
+      "occurrence": 1,
+      "grants": [
+        "draft.motiveKnown"
+      ],
+      "revokes": [],
+      "nextScene": "CH01.B04"
+    },
+    {
+      "id": "draft.B04.conversation",
+      "name": "주희와의 대화",
+      "idStatus": "검토안",
+      "sourceRef": "04.md · 05.md · 11.md / B04",
+      "sceneId": "CH01.B04",
+      "requires": [
+        "draft.B03.livelihood"
+      ],
+      "guard": "병원비 단서를 확인한 다음 주희와 이전 입원에 관해 대화했다.",
+      "once": true,
+      "occurrence": 1,
+      "grants": [],
+      "revokes": [],
+      "nextScene": "CH01.B05"
+    },
+    {
+      "id": "draft.B05.lead",
+      "name": "대열 열림",
+      "idStatus": "검토안",
+      "sourceRef": "04.md · 05.md · 11.md / B05",
+      "sceneId": "CH01.B05",
+      "requires": [
+        "draft.B04.conversation"
+      ],
+      "guard": "송치열의 선행 출발로 문턱이 열렸다.",
+      "once": true,
+      "occurrence": 1,
+      "grants": [
+        "draft.gateOpen"
+      ],
+      "revokes": [],
+      "nextScene": "CH01.B06"
+    },
+    {
+      "id": "W001.enter",
+      "name": "E급 헌터",
+      "idStatus": "기존",
+      "sourceRef": "W001",
+      "sceneId": "CH01.B06",
+      "requires": [
+        "draft.B05.lead"
+      ],
+      "guard": "주희와 대화하고 송치열을 따라 문턱을 넘었다.",
+      "once": true,
+      "occurrence": 1,
+      "grants": [
+        "draft.party"
+      ],
+      "revokes": [
+        "draft.assembly",
+        "draft.gateOpen"
+      ],
+      "nextScene": "CH01.B07",
+      "chapter": "CH01",
+      "ui": "hidden",
+      "shadow": "locked"
+    },
+    {
+      "id": "draft.B07.encounter",
+      "name": "저위험 교전 종료",
+      "idStatus": "검토안",
+      "sourceRef": "04.md · 05.md · 11.md / B07",
+      "sceneId": "CH01.B07",
+      "requires": [
+        "W001.enter"
+      ],
+      "guard": "진우가 직접 교전을 마쳤다. 무피격도 허용한다.",
+      "once": true,
+      "occurrence": 1,
+      "grants": [
+        "draft.carePending"
+      ],
+      "revokes": [],
+      "nextScene": null
+    },
+    {
+      "id": "draft.B07.care",
+      "name": "치료 사건",
+      "idStatus": "검토안",
+      "sourceRef": "04.md · 05.md · 11.md / B07",
+      "sceneId": "CH01.B07",
+      "requires": [
+        "draft.B07.encounter"
+      ],
+      "guard": "B07 종료 시 상태 확인 1회와 실제 회복 0~1회를 구분한다. 무피격·이미 전회복·유효 예약 없는 마나 부족은 추가 회복과 비용이 없다. 부상과 유효 예약은 예약 한 건만, 예약이 없고 자원이 충분하면 장면 치료 한 번만 적용한다.",
+      "once": true,
+      "occurrence": 1,
+      "grants": [
+        "draft.careRecorded"
+      ],
+      "revokes": [
+        "draft.carePending"
+      ],
+      "nextScene": null,
+      "policy": "carePolicy"
+    },
+    {
+      "id": "draft.B07.stone",
+      "name": "E급 마정석 한 개",
+      "idStatus": "검토안",
+      "sourceRef": "04.md · 05.md · 11.md / B07",
+      "sceneId": "CH01.B07",
+      "requires": [
+        "draft.B07.care"
+      ],
+      "guard": "상태 확인 또는 치료가 끝나고 현장에서 이야기 물품 한 개를 확인했다.",
+      "once": true,
+      "occurrence": 1,
+      "grants": [
+        "draft.stoneHeld"
+      ],
+      "revokes": [],
+      "nextScene": null,
+      "item": {
+        "storyBound": true,
+        "countDelta": 1,
+        "sellable": false,
+        "discardable": false,
+        "storyItemId": "draft.B07.stone",
+        "ownerAfter": "P01"
+      }
+    },
+    {
+      "id": "draft.B07.vote",
+      "name": "추가 탐색 결정",
+      "idStatus": "검토안",
+      "sourceRef": "04.md · 05.md · 11.md / B07",
+      "sceneId": "CH01.B07",
+      "requires": [
+        "draft.B07.stone"
+      ],
+      "guard": "주희의 반대 뒤 열여섯 표가 8대8이다. 가족을 떠올린 진우가 열일곱 번째 표로 찬성한다. 분기 버튼은 없다.",
+      "once": true,
+      "occurrence": 1,
+      "grants": [
+        "draft.passageOpen"
+      ],
+      "revokes": [],
+      "nextScene": "CH01.B08"
+    },
+    {
+      "id": "W003.warning",
+      "name": "신전의 경고",
+      "idStatus": "기존",
+      "sourceRef": "W003",
+      "sceneId": "CH01.B08",
+      "requires": [
+        "draft.B07.vote"
+      ],
+      "guard": "진우의 사과와 주희의 식사 제안 뒤 주희가 석상의 눈 움직임을 먼저 발견하고 경고를 마쳤다. 두 발점은 templeAccess의 경고 영역과 시야 조건을 충족한다.",
+      "once": true,
+      "occurrence": 1,
+      "grants": [
+        "draft.warningKnown",
+        "draft.upperViewAllowed"
+      ],
+      "revokes": [
+        "draft.passageOpen"
+      ],
+      "nextScene": "CH01.B09",
+      "chapter": "CH01",
+      "ui": "hidden",
+      "shadow": "locked",
+      "actorId": "P02",
+      "visibility": "시야 밖이면 상부 반응만 삽입한다. 주변 지형·지도·조준 후보를 갱신하지 않는다."
+    },
+    {
+      "id": "draft.B09.exitImpact",
+      "name": "출구 피해 확인",
+      "idStatus": "검토안",
+      "sourceRef": "04.md · 05.md · 11.md / B09",
+      "sceneId": "CH01.B09",
+      "requires": [
+        "W003.warning"
+      ],
+      "guard": "경고가 끝나고 출구에서 피해를 확인했다.",
+      "once": true,
+      "occurrence": 1,
+      "grants": [
+        "draft.ctrlEnabled"
+      ],
+      "revokes": [],
+      "nextScene": null
+    },
+    {
+      "id": "draft.B09.lower",
+      "name": "낮은 자세",
+      "idStatus": "검토안",
+      "sourceRef": "04.md · 05.md · 11.md / B09",
+      "sceneId": "CH01.B09",
+      "requires": [
+        "draft.B09.exitImpact"
+      ],
+      "guard": "첫 위협을 넘길 때 진우가 제자리에서 낮은 자세다.",
+      "once": true,
+      "occurrence": 1,
+      "grants": [
+        "draft.lowPosture"
+      ],
+      "revokes": [],
+      "nextScene": "CH01.B10",
+      "onFailure": "CP.warning",
+      "onSuccess": "CP.lower"
+    },
+    {
+      "id": "draft.B10.dialogue",
+      "name": "송치열의 수용",
+      "idStatus": "검토안",
+      "sourceRef": "04.md · 05.md · 11.md / B10",
+      "sceneId": "CH01.B10",
+      "requires": [
+        "draft.B09.lower"
+      ],
+      "guard": "첫 회피 후 F로 치열에게 규율을 다시 묻고 출구와 거대 석상을 대조했다. 진우가 대화 안에서 제자리에서 자세를 잠시 높였다가 낮춰 반응을 확인했다. 공동 절은 아직이다. 같은 층·시야와 거리 조건을 다시 확인하고 F 한 번만 승인한다.",
+      "once": true,
+      "occurrence": 1,
+      "grants": [
+        "draft.groupReady"
+      ],
+      "revokes": [],
+      "nextScene": "CH01.B11"
+    },
+    {
+      "id": "draft.B11.bow",
+      "name": "공동 절 종료",
+      "idStatus": "검토안",
+      "sourceRef": "04.md · 05.md · 11.md / B11",
+      "sceneId": "CH01.B11",
+      "requires": [
+        "draft.B10.dialogue"
+      ],
+      "guard": "대화 후 새 Ctrl로 제자리에서 함께 절한다. 송치열이 따르고 공동 절로 빛이 꺼졌다.",
+      "once": true,
+      "occurrence": 1,
+      "grants": [
+        "draft.standing"
+      ],
+      "revokes": [
+        "draft.lowPosture",
+        "draft.ctrlEnabled",
+        "draft.upperViewAllowed",
+        "draft.groupReady"
+      ],
+      "nextScene": "CH01.B12",
+      "onFailure": "CP.dialogue",
+      "onSuccess": "기립 후 이동을 연다. Ctrl을 계속 눌러도 B12에서 자세가 다시 내려가지 않는다."
+    },
+    {
+      "id": "draft.B12.shared",
+      "name": "공동 자리 확인",
+      "idStatus": "검토안",
+      "sourceRef": "04.md · 05.md · 11.md / B12",
+      "sceneId": "CH01.B12",
+      "requires": [
+        "draft.B11.bow"
+      ],
+      "guard": "사람이 부른 노래의 실패와 송치열의 확인 후 주희와 함께 섰을 때 연주가 없음을 확인한다.",
+      "once": true,
+      "occurrence": 1,
+      "grants": [
+        "draft.sharedSpot"
+      ],
+      "revokes": [],
+      "nextScene": null
+    },
+    {
+      "id": "draft.B12.solo",
+      "name": "독립 자리와 부상",
+      "idStatus": "검토안",
+      "sourceRef": "04.md · 05.md · 11.md / B12",
+      "sceneId": "CH01.B12",
+      "requires": [
+        "draft.B12.shared"
+      ],
+      "guard": "주희는 남고 진우가 자리를 옮겨 소리와 파동을 확인한다. 주희가 달려온 뒤 부상을 인지한다.",
+      "once": true,
+      "occurrence": 1,
+      "grants": [
+        "draft.legInjury"
+      ],
+      "revokes": [
+        "draft.sharedSpot",
+        "draft.standing"
+      ],
+      "nextScene": "CH01.B13",
+      "onFailure": "CP.shared",
+      "fixedInjuryIsFailure": false,
+      "slotEnterRadiusU": 0.9,
+      "slotExitBeyondU": 1.05
+    },
+    {
+      "id": "draft.B13.six",
+      "name": "여섯 명 집결",
+      "idStatus": "검토안",
+      "sourceRef": "04.md · 05.md · 11.md / B13",
+      "sceneId": "CH01.B13",
+      "requires": [
+        "draft.B12.solo"
+      ],
+      "guard": "송치열을 시작으로 여섯 명이 모였다.",
+      "once": true,
+      "occurrence": 1,
+      "grants": [
+        "draft.altarSix"
+      ],
+      "revokes": [
+        "draft.party"
+      ],
+      "nextScene": "CH01.B14"
+    },
+    {
+      "id": "draft.B14.survive",
+      "name": "제단 생존",
+      "idStatus": "검토안",
+      "sourceRef": "04.md · 05.md · 11.md / B14",
+      "sceneId": "CH01.B14",
+      "requires": [
+        "draft.B13.six"
+      ],
+      "guard": "접촉 검사 통과 때마다 구간별 이탈을 순서대로 한 번씩 반영했다. 6→5→4→3명으로 바뀌고 상식이 마지막으로 떠났다. 최종 성공 시 이탈 기록을 한 번만 확정한다.",
+      "once": true,
+      "occurrence": 1,
+      "grants": [
+        "draft.lastThree"
+      ],
+      "revokes": [
+        "draft.altarSix"
+      ],
+      "nextScene": "CH01.B15",
+      "policy": "altarPolicy",
+      "onFailure": "CP.six"
+    },
+    {
+      "id": "draft.B15.transfer",
+      "name": "마정석 전달",
+      "idStatus": "검토안",
+      "sourceRef": "04.md · 05.md · 11.md / B15",
+      "sceneId": "CH01.B15",
+      "requires": [
+        "draft.B14.survive"
+      ],
+      "guard": "부축하려는 주희와 남겠다는 치열을 본 뒤 식사 약속을 떠올린 진우가 B07에서 얻은 마정석 한 개를 주희에게 건넸다.",
+      "once": true,
+      "occurrence": 1,
+      "grants": [
+        "draft.stoneGiven"
+      ],
+      "revokes": [
+        "draft.stoneHeld"
+      ],
+      "nextScene": null,
+      "item": {
+        "storyBound": true,
+        "countDelta": -1,
+        "storyItemId": "draft.B07.stone",
+        "ownerAfter": "P02"
+      }
+    },
+    {
+      "id": "W010.leavePair",
+      "name": "제단에 홀로 남음",
+      "idStatus": "기존",
+      "sourceRef": "W010",
+      "sceneId": "CH01.B15",
+      "requires": [
+        "draft.B15.transfer"
+      ],
+      "guard": "마정석을 건넨 뒤 주희와 송치열이 모두 떠났다. 진우 한 명만 남는다.",
+      "once": true,
+      "occurrence": 1,
+      "grants": [
+        "draft.alone"
+      ],
+      "revokes": [
+        "draft.lastThree"
+      ],
+      "nextScene": null,
+      "chapter": "CH01",
+      "ui": "hidden",
+      "shadow": "locked",
+      "leaveIds": [
+        "P02",
+        "P03"
+      ],
+      "markAsDead": false
+    },
+    {
+      "id": "W010.accept",
+      "name": "자격 수락",
+      "idStatus": "기존",
+      "sourceRef": "W010",
+      "sceneId": "CH01.B15",
+      "requires": [
+        "W010.leavePair"
+      ],
+      "guard": "단독 상태를 확인하고 자격 수락을 직접 확정한다. 시간 초과로 잃지 않는다.",
+      "once": true,
+      "occurrence": 1,
+      "grants": [
+        "draft.qualified",
+        "draft.welcomeVisible"
+      ],
+      "revokes": [],
+      "nextScene": null,
+      "chapter": "CH01",
+      "ui": "welcome",
+      "shadow": "locked",
+      "questId": "CH01.accept",
+      "rewardKey": "story.player.qualification",
+      "grantsLevel": false,
+      "grantsJob": false
+    },
+    {
+      "id": "draft.B15.welcome",
+      "name": "환영 종료",
+      "idStatus": "검토안",
+      "sourceRef": "04.md · 05.md · 11.md / B15",
+      "sceneId": "CH01.B15",
+      "requires": [
+        "W010.accept"
+      ],
+      "guard": "환영 연출을 끝까지 보거나 수락 후 연출을 생략한다.",
+      "once": true,
+      "occurrence": 1,
+      "grants": [
+        "draft.welcomeDone"
+      ],
+      "revokes": [
+        "draft.welcomeVisible"
+      ],
+      "nextScene": "CH01.B16"
+    },
+    {
+      "id": "W011.wake",
+      "name": "병실에서 개안",
+      "idStatus": "기존",
+      "sourceRef": "W011",
+      "sceneId": "CH01.B16",
+      "requires": [
+        "draft.B15.welcome"
+      ],
+      "guard": "환영 종료 후 병실에서 시야가 돌아왔다.",
+      "once": true,
+      "occurrence": 1,
+      "grants": [
+        "draft.chapterComplete"
+      ],
+      "revokes": [
+        "draft.alone"
+      ],
+      "nextScene": null,
+      "chapter": "CH01",
+      "ui": "hidden",
+      "shadow": "locked",
+      "inboxOpen": false,
+      "endOfChapter": true
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "CP.assembly",
+      "sceneId": "CH01.B01",
+      "afterEvent": null,
+      "restore": "C(3,14) 집결지. 예고의 능력과 장비를 불러오지 않는다."
+    },
+    {
+      "id": "CP.gate",
+      "sceneId": "CH01.B07",
+      "afterEvent": "W001.enter",
+      "restore": "D(3,9) 던전 진입. P01에게만 조작권을 준다."
+    },
+    {
+      "id": "CP.care",
+      "sceneId": "CH01.B07",
+      "afterEvent": "draft.B07.care",
+      "restore": "치료 직후. 처리가 끝난 생명력과 마나를 그대로 읽고 마정석 확인부터 잇는다."
+    },
+    {
+      "id": "CP.passage",
+      "sceneId": "CH01.B08",
+      "afterEvent": "draft.B07.vote",
+      "restore": "D(23,8) 표결 직후 통로 초입."
+    },
+    {
+      "id": "CP.warning",
+      "sceneId": "CH01.B09",
+      "afterEvent": "W003.warning",
+      "restore": "첫 경고 직후. 발동 중인 위험은 저장하지 않고 출구 피해 확인 후 Ctrl을 연다. 두 발점·이동층·통시선을 되살리고 시작한다."
+    },
+    {
+      "id": "CP.lower",
+      "sceneId": "CH01.B10",
+      "afterEvent": "draft.B09.lower",
+      "restore": "첫 위험 판정 종료. 같은 발점과 치열을 복구한다. 낮은 자세로 F 대화부터 이으며 Ctrl을 다시 받지 않는다."
+    },
+    {
+      "id": "CP.dialogue",
+      "sceneId": "CH01.B11",
+      "afterEvent": "draft.B10.dialogue",
+      "restore": "송치열과 대화 직후. 해당 자세와 주시 방향을 복원한다."
+    },
+    {
+      "id": "CP.standing",
+      "sceneId": "CH01.B12",
+      "afterEvent": "draft.B11.bow",
+      "restore": "공동 절 종료 직후. 일어서서 이동할 수 있고 Ctrl은 닫혀 있다."
+    },
+    {
+      "id": "CP.shared",
+      "sceneId": "CH01.B12",
+      "afterEvent": "draft.B12.shared",
+      "restore": "주희와 함께 선 자리. 두 사람의 위치와 확인한 반응을 복원한다."
+    },
+    {
+      "id": "CP.six",
+      "sceneId": "CH01.B14",
+      "afterEvent": "draft.B13.six",
+      "restore": "제단 전원 진입 직후. 실패하면 이 상태로 돌아간다.",
+      "snapshot": "altarPolicy.initial"
+    },
+    {
+      "id": "CP.transfer",
+      "sceneId": "CH01.B15",
+      "afterEvent": "draft.B15.transfer",
+      "restore": "마정석 전달 뒤. 아직 수락하지 않았다. 확정된 퇴장을 반복하지 않는다."
+    },
+    {
+      "id": "CP.welcome",
+      "sceneId": "CH01.B16",
+      "afterEvent": "draft.B15.welcome",
+      "restore": "환영 종료 뒤. 수락을 다시 입력하지 않고 개안만 진행한다."
+    },
+    {
+      "id": "CP.complete",
+      "sceneId": "CH01.B16",
+      "afterEvent": "W011.wake",
+      "restore": "완료 기록을 읽고 그대로 종료한다. 병실 조사와 우편함은 포함하지 않는다."
+    }
+  ],
+  "acceptance": {
+    "id": "CH01.accept",
+    "sceneId": "CH01.altar",
+    "resolvedSceneId": "CH01.B15",
+    "activatesOn": "W010.leavePair",
+    "steps": [
+      {
+        "kind": "observe",
+        "key": "alone"
+      },
+      {
+        "kind": "confirm",
+        "key": "accept"
+      }
+    ],
+    "finishEvent": "W010.accept",
+    "rewardKey": "story.player.qualification",
+    "onResume": "firstIncomplete",
+    "timeout": null,
+    "note": "15번의 과제 예시 CH01.altar는 이 표본에서 B15를 참조한다. 추가 장면을 생성하지 않는다."
+  },
+  "carePolicy": {
+    "source": "08.md · B07 치료와 일반 AI의 경계",
+    "healerId": "P02",
+    "subjectId": "P01",
+    "duringCombat": "일반 치료의 65% 기준을 적용한다. 교전 종료 후 일반 치료 신규 예약을 멈춘다.",
+    "afterCombat": "B07 종료 시 상태 확인 1회와 실제 회복 0~1회를 구분한다. 무피격·이미 전회복·유효 예약 없는 마나 부족은 추가 회복과 비용이 없다. 부상과 유효 예약은 예약 한 건만, 예약이 없고 자원이 충분하면 장면 치료 한 번만 적용한다.",
+    "cases": [
+      {
+        "when": "무피격",
+        "condition": "피해가 처음부터 없다.",
+        "result": "상태만 살핀다. 강제 피해와 회복 표시는 없다.",
+        "careCount": 1,
+        "recoveryCount": 0,
+        "additionalCharges": 0,
+        "extraHp": 0,
+        "extraMp": 0
+      },
+      {
+        "when": "이미 전회복",
+        "condition": "피해는 있었지만 전투 중 회복이 끝났다.",
+        "result": "종료 시 HP가 가득 찼으면 지나간 회복을 다시 적용하지 않는다.",
+        "careCount": 1,
+        "recoveryCount": 0,
+        "additionalCharges": 0,
+        "extraHp": 0,
+        "extraMp": 0
+      },
+      {
+        "when": "부상과 유효 예약",
+        "condition": "HP가 부족하고 유효한 예약이 남았다.",
+        "result": "선결제 뒤 MP가 0이어도 유효 예약 한 건을 완료한다. 재결제하거나 중복 시전하지 않는다.",
+        "careCount": 1,
+        "recoveryCount": 1,
+        "additionalCharges": 0
+      },
+      {
+        "when": "부상과 자원 충분",
+        "condition": "유효 예약이 없고 치료할 마나가 있다.",
+        "result": "일반 65% 기준과 별개로 한 번 시도한다. 부족한 HP까지만 채운다.",
+        "careCount": 1,
+        "recoveryCount": 1,
+        "additionalCharges": 1
+      },
+      {
+        "when": "부상과 마나 부족",
+        "condition": "유효 예약도 치료할 마나도 없다.",
+        "result": "미회복 사유를 기록하고 다음 장면으로 간다. 진행을 막지 않는다.",
+        "careCount": 1,
+        "recoveryCount": 0,
+        "additionalCharges": 0,
+        "extraHp": 0,
+        "extraMp": 0
+      }
+    ],
+    "skipOrResume": "만료된 예약은 미예약으로 다시 판정한다. 유효한 기존 시전은 같은 ID로만 종료한다. 사건 ID와 예약 ID를 함께 저장한다. 완료 뒤에는 회복을 반복하지 않고 마정석으로 진행한다.",
+    "careCount": "상태 확인 완료 수. 전투 종료 이후만 집계한다.",
+    "recoveryCount": "종료 시각부터 실제 HP가 증가한 유효 치료 횟수. 기승인 비용과 신규 비용을 중복 집계하지 않는다.",
+    "receipt": "교전 종료 시 선결제한 유효 예약이 있으면 영수증 ID·미적용 HP·적용 여부를 진행 상태에 남긴다. 로드 시 임시 예약은 폐기하며 미정산 영수증만 재결제 없이 한 번 처리한다."
+  },
+  "altarPolicy": {
+    "source": "11.md · B14 제단의 성공과 실패",
+    "status": "시험 A 검토안",
+    "tickRateHz": 60,
+    "durationTicks": 1080,
+    "durationSeconds": 18,
+    "interval": "[startTick,endExclusive)",
+    "centerU": [
+      12,
+      12
+    ],
+    "outerRadiusU": 4,
+    "innerRadiusU": 2,
+    "contactRadiusU": 3,
+    "spawnRadiusU": 5,
+    "initial": {
+      "elapsedTicks": 0,
+      "participants": [
+        "P01",
+        "P02",
+        "P03",
+        "P04",
+        "draft.seatA",
+        "draft.seatB"
+      ],
+      "missedTicks": [
+        0,
+        0,
+        0
+      ],
+      "departures": [],
+      "innerLights": 6,
+      "outerLights": 6,
+      "fixedInjury": true,
+      "gaze": "제단 진입 시선",
+      "sLocked": "진입 당시의 고정값",
+      "footU": [
+        12,
+        12
+      ]
+    },
+    "phases": [
+      {
+        "startTick": 0,
+        "endExclusive": 360,
+        "screenDirection": "왼쪽",
+        "screenVector": [
+          -1,
+          0
+        ],
+        "signal": "바닥 먼지와 발소리",
+        "departOnSuccess": "draft.seatA",
+        "remaining": 5
+      },
+      {
+        "startTick": 360,
+        "endExclusive": 720,
+        "screenDirection": "오른쪽 위",
+        "screenVector": [
+          1,
+          -1
+        ],
+        "signal": "바닥 먼지와 발소리",
+        "departOnSuccess": "draft.seatB",
+        "remaining": 4
+      },
+      {
+        "startTick": 720,
+        "endExclusive": 1080,
+        "screenDirection": "오른쪽 아래",
+        "screenVector": [
+          1,
+          1
+        ],
+        "signal": "바닥 먼지와 발소리",
+        "departOnSuccess": "P04",
+        "remaining": 3
+      }
+    ],
+    "gaze": {
+      "input": "D + 방향키로 즉시 확정. 같은 조합을 유지해도 자동 회전하지 않는다.",
+      "mapping": "06.md 화면 벡터의 월드 역변환과 정규화",
+      "halfAngleDegrees": 30,
+      "inclusive": true,
+      "requiresUnoccluded": true,
+      "fineTurn": "B14에서만 [ 또는 ]를 새로 누를 때 확정 방향에서 좌·우 2도씩 한 번 회전한다. 반복 신호와 양쪽 동시 입력은 무시한다. 기본 방향을 새로 고르는 틱에는 기본 방향이 우선한다.",
+      "feetFixedWhileAiming": true,
+      "canLeaveCircle": false,
+      "canDodge": false,
+      "otherDirections": "다른 방향은 동료가 자율적으로 본다.",
+      "oneHand": "D → 방향 선택 → 새 D 확정. 미리 보기에만 미세 회전을 반영한다. 확정 전에는 이전 시선으로 판정한다. Esc로 취소한다.",
+      "feetFixedAllPhase": true,
+      "holdProbeTicks": [
+        12,
+        27,
+        28,
+        30
+      ],
+      "holdDriftDegrees": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "test": "R6-07"
+    },
+    "approach": {
+      "warningTicksPerPhase": 30,
+      "advancePerMissedTickU": {
+        "numerator": 1,
+        "denominator": 60
+      },
+      "contactMissedTicks": 120,
+      "rule": "각 구간 예고 중에는 접근하지 않는다. 이후 거리와 상관없이 가려지지 않은 주시 범위에 들면 멈추고, 벗어나면 해당 구간의 누계를 한 틱 늘린다. 재주시로 거리를 되돌리지 않는다. 다음 구간은 새 석상으로 시작한다."
+    },
+    "lights": {
+      "outerOffEveryTicks": 180,
+      "outerOffCount": 6,
+      "innerOff": "실제 이탈 때 한 개씩 끈다."
+    },
+    "tickOrder": [
+      "입력과 주시",
+      "접근",
+      "접촉 실패 우선",
+      "경과 시간과 바깥 불 반영",
+      "구간 이탈과 안쪽 불 반영",
+      "마지막 구간이면 B15 전환 한 번"
+    ],
+    "pause": "일시정지·대사 중에는 시간과 접근, 이탈을 모두 멈춘다.",
+    "failure": {
+      "checkpoint": "CP.six",
+      "discardTemporaryDepartures": true,
+      "keepLegInjury": true,
+      "additionalDepartureCount": 0,
+      "nextScene": null
+    },
+    "resume": {
+      "fields": [
+        "elapsedTicks",
+        "missedTicks",
+        "participants",
+        "innerLights",
+        "outerLights",
+        "departures",
+        "gaze",
+        "sLocked",
+        "fixedInjury",
+        "footU"
+      ],
+      "clear": [
+        "heldKeys",
+        "fineTurnHeldTicks",
+        "inputBuffer",
+        "oneHandPreview",
+        "oneHandArmed",
+        "queuedAttack",
+        "queuedMove"
+      ],
+      "validate": "이탈 ID, 명단, 두 불, 구간별 누계와 경과가 같은 시점인지 검사한다. 불일치 시 마지막 정상본을 사용한다. 발점은 제단 중심이다. 구본은 B14 중심을 입증할 때만 보충한다. 중립이 된 뒤 새 입력만 받는다."
+    },
+    "success": {
+      "commitDeparturesOnce": true,
+      "actorIds": [
+        "P01",
+        "P02",
+        "P03"
+      ],
+      "nextScene": "CH01.B15",
+      "transitionCount": 1,
+      "markAsDead": false
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "sourceRef": "T12·T12b",
+      "sceneId": "CH01.B07",
+      "scenario": "무피격으로 교전을 끝내고 치료 장면을 재생한다.",
+      "expected": {
+        "careCount": 1,
+        "extraHp": 0,
+        "extraMp": 0,
+        "forcedHitCount": 0,
+        "recoveryCount": 0,
+        "additionalCharges": 0
+      }
+    },
+    {
+      "id": "V02",
+      "sourceRef": "T12b",
+      "sceneId": "CH01.B07",
+      "scenario": "실제 부상이 남고 유효한 예약이 없으며 치료 자원이 충분하다.",
+      "expected": {
+        "sceneAttempts": 1,
+        "maxRecovery": "부족한 HP",
+        "careCount": 1,
+        "recoveryCount": 1,
+        "additionalCharges": 1
+      }
+    },
+    {
+      "id": "V03",
+      "sourceRef": "T12b",
+      "sceneId": "CH01.B07",
+      "scenario": "유효 치료 예약 한 건을 선결제한 뒤 MP가 0인 상태에서 연출을 넘기고 저장을 복원한다.",
+      "expected": {
+        "approvedHealCount": 1,
+        "extraMpCharges": 0,
+        "careCount": 1,
+        "recoveryCount": 1,
+        "additionalCharges": 0
+      }
+    },
+    {
+      "id": "V04",
+      "sourceRef": "T12b",
+      "sceneId": "CH01.B07",
+      "scenario": "상처가 남고 예약이 없으나 치료 자원이 부족하다.",
+      "expected": {
+        "recordReason": true,
+        "extraHp": 0,
+        "careCount": 1,
+        "nextObservation": "마정석",
+        "recoveryCount": 0,
+        "additionalCharges": 0,
+        "extraMp": 0
+      }
+    },
+    {
+      "id": "V05",
+      "sourceRef": "T12·M06",
+      "sceneId": "CH01.B08",
+      "scenario": "음소거 후 경고 직전·직후 화면과 경고 직후 재개 화면을 비교한다.",
+      "expected": {
+        "firstObserver": "P02",
+        "warningCount": 1,
+        "earlyReveal": false,
+        "newExploredCellsFromInset": 0
+      }
+    },
+    {
+      "id": "V06",
+      "sourceRef": "T12·M06",
+      "sceneId": "CH01.B09",
+      "scenario": "경고 전·출구 피해 전 Ctrl을 시험한다. CP.warning에서 출구 피해 뒤 Ctrl을 두 번 누른 사본과 CP.lower 재개 사본에서 각각 Tab 순환 후 치열에게 F를 한 번 누른다.",
+      "expected": {
+        "earlyToggleCount": 0,
+        "posture": "낮은 자세 유지",
+        "displacementU": 0,
+        "dialogueCount": 1,
+        "nextScene": "CH01.B11"
+      }
+    },
+    {
+      "id": "V07",
+      "sourceRef": "T12b",
+      "sceneId": "CH01.B11",
+      "scenario": "공동 절을 마칠 때 Ctrl을 계속 누르고 B12로 넘어간다.",
+      "expected": {
+        "standing": true,
+        "canMove": true,
+        "ctrlEnabled": false,
+        "insetVisible": false
+      }
+    },
+    {
+      "id": "V08",
+      "sourceRef": "T12·H02",
+      "sceneId": "CH01.B12",
+      "scenario": "공동 자리에서 진우가 혼자 자리를 바꾼다. 소리를 끈 채 반응을 본다.",
+      "expected": {
+        "P02FollowsAtDeparture": false,
+        "visiblePulse": true,
+        "fixedInjuryTriggersRetry": false
+      }
+    },
+    {
+      "id": "V09",
+      "sourceRef": "T12a",
+      "sceneId": "CH01.B14",
+      "scenario": "D와 왼쪽 유지 12·27·28·30틱을 비교한다. 한 손 보조에서 D로 확정하고 미세 회전 미리보기 중 일시정지·창 전환·재개한다. 배율·허용된 지도도 바꾼다.",
+      "expected": {
+        "gazePreserved": true,
+        "positionPreserved": true,
+        "sLockPreserved": true,
+        "heldD": false,
+        "fineTurnHeldTicks": 0,
+        "holdDriftDegrees": 0,
+        "previewCleared": true,
+        "leakedActions": 0
+      }
+    },
+    {
+      "id": "V10",
+      "sourceRef": "T12c",
+      "sceneId": "CH01.B14",
+      "scenario": "첫 구간에서 149틱 동안 반대를 보고 다음 한 틱에 다시 주시한다.",
+      "expected": {
+        "elapsedTicks": 150,
+        "missedTicks": [
+          119,
+          0,
+          0
+        ],
+        "failed": false
+      }
+    },
+    {
+      "id": "V11",
+      "sourceRef": "T12c",
+      "sceneId": "CH01.B14",
+      "scenario": "첫 구간에서 반대 방향을 150틱 유지한다.",
+      "expected": {
+        "failureAtConsumedTicks": 150,
+        "contactMissedTicks": 120,
+        "retry": "CP.six",
+        "retryParticipants": 6,
+        "retryElapsedTicks": 0,
+        "fixedInjury": true
+      }
+    },
+    {
+      "id": "V12",
+      "sourceRef": "T12c",
+      "sceneId": "CH01.B14",
+      "scenario": "119틱을 놓친 뒤 주시를 회복했다가 같은 구간에서 한 틱 더 놓친다.",
+      "expected": {
+        "failed": true,
+        "contactMissedTicks": 120,
+        "approachResetByGaze": false
+      }
+    },
+    {
+      "id": "V13",
+      "sourceRef": "T12d",
+      "sceneId": "CH01.B14",
+      "scenario": "모든 위협을 정면으로 본 경로의 721틱 저장을 복원한다.",
+      "expected": {
+        "elapsedTicks": 721,
+        "participants": [
+          "P01",
+          "P02",
+          "P03",
+          "P04"
+        ],
+        "innerLights": 4,
+        "outerLights": 2,
+        "departures": [
+          "draft.seatA",
+          "draft.seatB"
+        ],
+        "missedTicks": [
+          0,
+          0,
+          0
+        ],
+        "heldD": false
+      }
+    },
+    {
+      "id": "V14",
+      "sourceRef": "T12d",
+      "sceneId": "CH01.B14",
+      "scenario": "두 번째 구간에서 일시정지하고 대사를 읽은 뒤 재개한다.",
+      "expected": {
+        "pausedTickDelta": 0,
+        "pausedApproachDelta": 0,
+        "pausedDepartureCount": 0
+      }
+    },
+    {
+      "id": "V15",
+      "sourceRef": "T12d",
+      "sceneId": "CH01.B14",
+      "scenario": "1,080틱 동안 각 구간의 위협을 주시하며 정상적으로 마친다.",
+      "expected": {
+        "elapsedTicks": 1080,
+        "participants": [
+          "P01",
+          "P02",
+          "P03"
+        ],
+        "innerLights": 3,
+        "outerLights": 0,
+        "confirmedDepartures": [
+          "draft.seatA",
+          "draft.seatB",
+          "P04"
+        ],
+        "b15Entries": 1
+      }
+    },
+    {
+      "id": "V16",
+      "sourceRef": "T12d",
+      "sceneId": "CH01.B14",
+      "scenario": "마지막 구간의 마지막 틱 직전 누계가 119다. 마지막 틱에 시선을 놓친다.",
+      "expected": {
+        "failed": true,
+        "newDepartures": 0,
+        "confirmedDepartures": [],
+        "b15Entries": 0,
+        "retry": "CP.six"
+      }
+    },
+    {
+      "id": "V17",
+      "sourceRef": "T13·H02",
+      "sceneId": "CH01.B15",
+      "scenario": "마정석 전달 전후를 오가며 동료 퇴장 직전과 직후에 수락을 연타한다.",
+      "expected": {
+        "stoneHeldCount": 0,
+        "earlyAcceptCount": 0,
+        "leavePairCount": 1,
+        "acceptCount": 1,
+        "qualificationReceipts": 1,
+        "levelGranted": false
+      }
+    },
+    {
+      "id": "V18",
+      "sourceRef": "T13",
+      "sceneId": "CH01.B15",
+      "scenario": "수락 직후 중단한 뒤 환영을 생략하고 복원한다.",
+      "expected": {
+        "acceptCount": 1,
+        "qualificationReceipts": 1,
+        "wakeCount": 1,
+        "inboxOpen": false
+      }
+    },
+    {
+      "id": "V19",
+      "sourceRef": "T14",
+      "sceneId": "CH01.B16",
+      "scenario": "정상 진행·중간 복원·연출 생략 경로의 최종 상태를 비교한다.",
+      "expected": {
+        "sameCommittedEventIds": true,
+        "sameDepartures": true,
+        "controller": "P01",
+        "lastEvent": "W011.wake",
+        "inboxOpen": false,
+        "growthUi": false,
+        "shadowUi": false
+      }
+    },
+    {
+      "id": "V20",
+      "sourceRef": "T10·T11",
+      "sceneId": "CH01.B16",
+      "scenario": "CH01 완료 기록에 이전 실행 세대 또는 LAB.A의 쓰기 응답을 전달한다.",
+      "expected": {
+        "mainRevisionDelta": 0,
+        "foreignGrants": 0,
+        "inboxOpen": false
+      }
+    },
+    {
+      "id": "V21",
+      "sourceRef": "T12b",
+      "sceneId": "CH01.B07",
+      "scenario": "교전 중 이미 전회복한 상태에서 종료 직후 저장을 두 번 연다.",
+      "expected": {
+        "careCount": 1,
+        "recoveryCount": 0,
+        "extraHp": 0,
+        "extraMp": 0,
+        "additionalCharges": 0
+      }
+    }
+  ],
+  "itemContinuity": {
+    "storyItemId": "draft.B07.stone",
+    "owners": [
+      "P01",
+      "P02",
+      "P01"
+    ],
+    "returnAt": "CH04 / W035",
+    "rule": "같은 한 개의 소유자만 갱신한다. countDelta는 진우 가방 기준이다. 식사 약속은 미완료로 둔다."
+  },
+  "sceneOrder": {
+    "CH01-01": [
+      "CH01.B01",
+      "CH01.B02",
+      "CH01.B03",
+      "CH01.B04",
+      "CH01.B05",
+      "CH01.B06"
+    ],
+    "CH01-02": [
+      "CH01.B07"
+    ],
+    "CH01-03": [
+      "CH01.B08"
+    ],
+    "CH01-04": [
+      "CH01.B09",
+      "CH01.B10",
+      "CH01.B11"
+    ],
+    "CH01-05": [
+      "CH01.B12"
+    ],
+    "CH01-06": [
+      "CH01.B13",
+      "CH01.B14"
+    ],
+    "CH01-07": [
+      "CH01.B15"
+    ],
+    "CH01-08": [
+      "CH01.B16"
+    ]
+  },
+  "observations": [
+    {
+      "window": "0~5",
+      "scene": "CH01-01",
+      "question": "진우가 돌아와야 할 이유를 어디서 짐작했는가",
+      "trace": "집결지 시선·생활비 단서·치료비를 처음 알아본 초. 5분 지점은 관찰만 하고 질문으로 흐름을 끊지 않는다 · 문턱 전 벤치 해금·이탈·재진입·선택 기록 시각을 따로 남긴다."
+    },
+    {
+      "window": "12~18",
+      "scene": "CH01-04~05",
+      "question": "왜 엎드리고 어느 자리를 택했는가",
+      "trace": "첫 회피와 함께 절한 순간을 따로 찍는다. 자세·자리·시선·연주에 대응하는 움직임을 남기고 정답 화살표를 쓰지 않는다 · 경고 직후와 낮춘 직후 같은 발점에서 F가 한 번씩 가능한지 독립 사본으로 확인한다."
+    },
+    {
+      "window": "25",
+      "scene": "CH01-08 → CH02-01",
+      "question": "누가 무엇을 보고 있는가",
+      "trace": "같은 슬롯으로 병실에 잇는다. 개안과 우편함을 나누고 누른 채 넘어온 입력을 비운다"
+    }
+  ],
+  "resumeGuard": {
+    "generation": "시도별 증가",
+    "clearPreviousInputs": true,
+    "rearm": "중립 뒤 새 입력",
+    "receipts": [
+      "치료 예약 ID",
+      "마정석 소유자",
+      "마지막 표결",
+      "제단 인원",
+      "수락과 개안"
+    ],
+    "handoff": "CH02-01, 우편함 닫힘",
+    "worldKeys": [
+      "timeline",
+      "worldId",
+      "instanceId",
+      "zoneId",
+      "sceneEpoch"
+    ],
+    "restore": "현재 장면과 구역을 함께 대조한다. 복원마다 새 실행 세대를 발급하며 이전 세대의 문·이동 요청을 버린다."
+  },
+  "survivalEvidence": {
+    "sourceRef": "W010~011",
+    "lastAtAltar": [
+      "P01"
+    ],
+    "survivorCount": 6,
+    "distinguish": "제단에 홀로 남아 자격을 수락한 뒤 병실 개안. 생존자 수는 다음 조사에서 확인한다."
+  },
+  "templeAccess": {
+    "map": "T",
+    "z": 0,
+    "playerCenterU": [
+      12,
+      16
+    ],
+    "maxOffsetU": 0.2,
+    "chiefU": [
+      11,
+      16
+    ],
+    "observerU": [
+      13,
+      15
+    ],
+    "radiusU": 1.25,
+    "lineOfSight": true,
+    "allowedDistanceU": [
+      0.8,
+      1.2
+    ],
+    "lock": "W003.warning 직전부터 B11 종료까지 같은 발점. 석판은 통행 가능한 바닥이다. 송치열을 후보 순환에서 제외하지 않는다.",
+    "onRestore": "CP.warning은 경고를 재생하지 않는다. CP.lower는 첫 위협과 낮추기를 반복하지 않는다. CP.dialogue는 공동 절부터 잇는다.",
+    "test": "R6-07",
+    "zoneId": "T01",
+    "reuseOnReturn": false
+  },
+  "benchRevisit": {
+    "map": "C",
+    "centerU": [
+      11,
+      9
+    ],
+    "radiusU": 1.25,
+    "unlock": "draft.B05.lead",
+    "close": "W001.enter",
+    "sceneId": "CH01.B06",
+    "fields": [
+      "benchInside",
+      "benchArmed",
+      "benchSeen",
+      "footU"
+    ],
+    "rule": "해금 때 거리 1.25U 초과인 경우만 즉시 대기. 안에 있으면 실이동으로 나가야 대기한다. 대기 중 같은 층·시야에서 방향키로 바깥→안 경계를 넘으면 한 번 기록한다. 시야 없는 진입은 다시 나갔다가 시도한다.",
+    "restore": "발점·반경 안팎·대기·발견을 함께 복원한다. 재개 자체는 진입이 아니다. 전용 상태가 없는 구본은 이전 필수 기록 유지, 발점에서 대기 여부만 초기화하고 기존 발견을 보존한다.",
+    "test": "R6-07"
+  },
+  "skillBoundary": {
+    "scope": "CH01",
+    "selectable": [],
+    "reason": "다섯 선택 구간은 모두 첫 장 이후다. 독립 시험 4종은 본편 저장에서 거부한다.",
+    "test": "G47",
+    "laterScenes": [
+      "CH04-04",
+      "CH05-01",
+      "CH06-03",
+      "CH07-03",
+      "CH11-04"
+    ]
+  },
+  "revision": "원작 사건을 따라 확장되는 오픈월드와 연결형 던전",
+  "designRevision": "R16",
+  "worldR16": {
+    "firstTemple": "T01",
+    "returnTemple": "T14",
+    "cityTravel": false,
+    "scenes": [
+      {
+        "장면 ID": "CH01-01",
+        "장면 이름": "B01~06 집결",
+        "시간선": "본편·회귀 전",
+        "위치": "서울.S00 집결지",
+        "개방 조건": "예고 종료",
+        "탐색 유형": "현장",
+        "서울 자유 이동": "불가",
+        "공간 행동": "벤치까지 돌아보거나 곧장 대열로 간다.",
+        "제한·종료 경계": "문턱을 넘으면 집결지 산책을 마친다.",
+        "되짚을 변화와 감정": "주희가 반겨 준 자리에서 일해야 하는 이유를 떠올린다."
+      },
+      {
+        "장면 ID": "CH01-02",
+        "장면 이름": "B07 D급 공략",
+        "시간선": "본편·회귀 전",
+        "위치": "D급 공략로",
+        "개방 조건": "치열을 따라 입장",
+        "탐색 유형": "교전",
+        "서울 자유 이동": "불가",
+        "공간 행동": "위험 바닥 가장자리를 따라 대열과 다시 만난다.",
+        "제한·종료 경계": "표결 뒤에는 신전 통로만 잇는다.",
+        "되짚을 변화와 감정": "수확이 적어 돌아가기 어렵다."
+      },
+      {
+        "장면 ID": "CH01-03",
+        "장면 이름": "B08 신전 통로",
+        "시간선": "본편·회귀 전",
+        "위치": "D02 통로 → T01 석판 앞",
+        "개방 조건": "찬성 확정",
+        "탐색 유형": "현장",
+        "서울 자유 이동": "불가",
+        "공간 행동": "나란히 걷다 주희가 멈춘 쪽을 본다.",
+        "제한·종료 경계": "경고 뒤 출구를 안전한 길로 표시하지 않는다.",
+        "되짚을 변화와 감정": "약속을 나눈 거리에서 주희의 떨림이 보인다."
+      },
+      {
+        "장면 ID": "CH01-04",
+        "장면 이름": "B09~11 첫 규율",
+        "시간선": "본편·회귀 전",
+        "위치": "T01 출구와 치열 곁",
+        "개방 조건": "주희의 경고",
+        "탐색 유형": "긴급",
+        "서울 자유 이동": "불가",
+        "공간 행동": "문으로 달려간 사람과 치열을 같은 낮은 자리에서 본다.",
+        "제한·종료 경계": "자세를 낮춘 것만으로 다음 방을 열지 않는다.",
+        "되짚을 변화와 감정": "문으로 가려던 마음이 함께 살 방법을 찾는 쪽으로 바뀐다."
+      },
+      {
+        "장면 ID": "CH01-05",
+        "장면 이름": "B12 연주",
+        "시간선": "본편·회귀 전",
+        "위치": "T01 악기 앞",
+        "개방 조건": "공동 절 성공",
+        "탐색 유형": "긴급",
+        "서울 자유 이동": "불가",
+        "공간 행동": "서로 다른 자리로 흩어져 반응을 비교한다.",
+        "제한·종료 경계": "다리가 다친 뒤 혼자 걸어서 되돌아가지 못한다.",
+        "되짚을 변화와 감정": "달려온 주희의 시선이 상처에 닿는다."
+      },
+      {
+        "장면 ID": "CH01-06",
+        "장면 이름": "B13~14 제단",
+        "시간선": "본편·회귀 전",
+        "위치": "T01 제단",
+        "개방 조건": "부축으로 제단 진입",
+        "탐색 유형": "긴급",
+        "서울 자유 이동": "불가",
+        "공간 행동": "일행이 흩어져도 주시 대상은 석상이다.",
+        "제한·종료 경계": "이탈자를 쫓아 제단 밖으로 나가지 않는다.",
+        "되짚을 변화와 감정": "방금까지 사람이 선 자리가 비어 간다."
+      },
+      {
+        "장면 ID": "CH01-07",
+        "장면 이름": "B15 전달",
+        "시간선": "본편·회귀 전",
+        "위치": "T01 제단 안쪽",
+        "개방 조건": "세 사람 잔류",
+        "탐색 유형": "사건",
+        "서울 자유 이동": "불가",
+        "공간 행동": "돌을 건네는 두 손과 열린 문을 함께 본다.",
+        "제한·종료 경계": "열린 문은 두 사람의 퇴장에만 쓴다.",
+        "되짚을 변화와 감정": "함께 걷던 자리가 비고 식사 약속이 남는다."
+      },
+      {
+        "장면 ID": "CH01-08",
+        "장면 이름": "B16 개안",
+        "시간선": "본편·회귀 전",
+        "위치": "병상",
+        "개방 조건": "자격 수락",
+        "탐색 유형": "관람",
+        "서울 자유 이동": "불가",
+        "공간 행동": "제단의 빈자리에서 침대 곁으로 화면이 옮겨 간다.",
+        "제한·종료 경계": "병실 안팎 이동은 열지 않는다.",
+        "되짚을 변화와 감정": "돌아왔다는 안도와 상황을 모르는 불안이 겹친다."
+      }
+    ],
+    "zones": [
+      {
+        "구역ID": "서울.S00",
+        "공간": "서울",
+        "구역명": "집결지",
+        "장면ID": "CH01-01",
+        "최초진입": "새 본편",
+        "단서": "벤치 너머 게이트 앞 대열",
+        "변화": "치열 출발 뒤 빈자리",
+        "차단": "집결 전용 외곽",
+        "복귀": "C(3,14)",
+        "거점": "없음"
+      },
+      {
+        "구역ID": "D01",
+        "공간": "첫 신전",
+        "구역명": "D급 위험 바닥",
+        "장면ID": "CH01-02",
+        "최초진입": "대열 출발",
+        "단서": "바닥 테두리",
+        "변화": "상태 확인 뒤 돌 하나",
+        "차단": "표결 전 안쪽 차단",
+        "복귀": "D(3,9)",
+        "거점": "없음"
+      },
+      {
+        "구역ID": "D02",
+        "공간": "첫 신전",
+        "구역명": "표결 뒤 통로",
+        "장면ID": "CH01-03",
+        "최초진입": "17번째 표 확정",
+        "단서": "뒤에서 따라오는 발소리",
+        "변화": "사과와 식사 제안",
+        "차단": "기권·외부 이탈 없음",
+        "복귀": "D(23,8)",
+        "거점": "없음"
+      },
+      {
+        "구역ID": "T01",
+        "공간": "첫 신전",
+        "구역명": "첫 신전",
+        "장면ID": "CH01-03",
+        "최초진입": "일행과 문턱 통과",
+        "단서": "주희의 경고 뒤 상부 반응",
+        "변화": "규율 셋과 전달 뒤 자격 수락",
+        "차단": "자유 퇴장 금지",
+        "복귀": "B 단계별 저장",
+        "거점": "없음"
+      }
+    ],
+    "routes": [
+      {
+        "통로ID": "FIRST-01",
+        "출발구역ID": "서울.S00",
+        "도착구역ID": "D01",
+        "방향": "단방향",
+        "장면ID": "CH01-02",
+        "연결방식": "입장",
+        "통행조건": "인사·병원비·이전 입원 뒤 치열 출발",
+        "변화": "대열 분산",
+        "차단": "문턱 선행 금지",
+        "복귀": "던전 초입"
+      },
+      {
+        "통로ID": "FIRST-02",
+        "출발구역ID": "D01",
+        "도착구역ID": "D02",
+        "방향": "단방향",
+        "장면ID": "CH01-03",
+        "연결방식": "전환",
+        "통행조건": "상태 확인·마정석·표결 확정",
+        "변화": "통로 열림",
+        "차단": "표결 역전 금지",
+        "복귀": "통로 초입"
+      },
+      {
+        "통로ID": "FIRST-03",
+        "출발구역ID": "D02",
+        "도착구역ID": "T01",
+        "방향": "단방향",
+        "장면ID": "CH01-03",
+        "연결방식": "입장",
+        "통행조건": "식사 제안 후 진입",
+        "변화": "문이 닫힘",
+        "차단": "경고 전 상부 숨김",
+        "복귀": "첫 경고"
+      }
+    ],
+    "mapScope": "C는 서울.S00, D는 D01·D02, T는 T01이다. CH01의 H는 병실이며 합정역 H01~H08과 무관하다.",
+    "passage": "B08에서 D02 통로와 식사 제안 뒤 FIRST-03으로 T01에 진입한다. W003.warning 이전에는 상부 반응을 표시하지 않는다.",
+    "restore": "CP.warning·CP.lower·CP.dialogue의 확정 단계부터 잇는다. B14 중단은 경과와 주시를 계속하며 실패하면 CP.six에서 재시작한다.",
+    "exit": "두 사람이 나간 뒤 자격 수락과 환영을 거쳐 W011.wake에서 끝낸다. T01을 자유 퇴장하거나 개안 직후 병원 밖으로 나갈 수 없다.",
+    "isolate": "CH14-01의 T14는 위치 공개·선발대 구조·연락 지시 후 단독 입장이다. T01의 문·안개·규율·제단·동행 명단·체크포인트를 읽지 않는다. 외전의 꿈도 독립한다.",
+    "tests": [
+      "R16-03",
+      "R16-05",
+      "R16-06",
+      "R16-08",
+      "R16-11",
+      "R16-14"
+    ]
+  }
+}
